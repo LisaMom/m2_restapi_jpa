@@ -1,5 +1,6 @@
 package kh.edu.istad.restapi.service.impl;
 
+import kh.edu.istad.restapi.dto.UserCreateRequest;
 import kh.edu.istad.restapi.dto.UserResponse;
 import kh.edu.istad.restapi.mapper.UserMapper;
 import kh.edu.istad.restapi.model.User;
@@ -13,7 +14,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -22,7 +22,6 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
-
 
     @Override
     public Page<UserResponse> getAllUserWithPagination(int pageNumber, int pageSize) {
@@ -39,5 +38,23 @@ public class UserServiceImpl implements UserService {
                         HttpStatus.NOT_FOUND,
                         "User not found with id: " + id
                 ));
+    }
+
+
+    @Override
+    public UserResponse create(UserCreateRequest userCreateRequest) {
+        // validate username
+
+        // validate password
+
+        // transfer or map dto to entity
+        User user = userMapper.mapUserCreateRequestToUser(userCreateRequest);
+        user.setIsActive(true);
+
+        // save into database
+        User savedUser = userRepository.save(user);
+
+        // response as DTO
+        return userMapper.userToUserResponse(savedUser);
     }
 }

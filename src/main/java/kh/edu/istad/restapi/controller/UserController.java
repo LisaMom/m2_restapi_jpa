@@ -1,11 +1,13 @@
 package kh.edu.istad.restapi.controller;
 
+import kh.edu.istad.restapi.dto.UserCreateRequest;
 import kh.edu.istad.restapi.dto.UserResponse;
 import kh.edu.istad.restapi.model.User;
 import kh.edu.istad.restapi.repository.UserRepository;
 import kh.edu.istad.restapi.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,5 +32,12 @@ public class UserController {
     public UserResponse getById(@PathVariable UUID id) {
         return userService.getById(id);
     }
+
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping
+    public UserResponse create(@RequestBody UserCreateRequest userCreateRequest) {
+        return userService.create(userCreateRequest);
+    }
+
 
 }
