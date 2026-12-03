@@ -26,4 +26,8 @@ public class User {
 
     @OneToOne(mappedBy = "user")
     private Customer customer;
+
+    public String getPhoneNumber() {
+        return null;
+    }
 }

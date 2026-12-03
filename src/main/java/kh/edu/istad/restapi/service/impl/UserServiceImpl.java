@@ -40,4 +40,47 @@ public class UserServiceImpl implements UserService {
                         "User not found with id: " + id
                 ));
     }
+
+    @Override
+    public void deleteById(UUID id) {
+        userRepository.deleteById(id);
+    }
+
+    @Override
+    public UserResponse findByName(String name) {
+
+        User user = userRepository.findByName(name)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found")
+                );
+
+        return new UserResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getPhoneNumber(),
+                user.getIsActive()
+        );
+    }
+
+    @Override
+    public UserResponse updateByNameAndActive(
+            String name,
+            Boolean isActive
+    ) {
+
+        User user = userRepository.findByName(name)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "User not found with name: " + name
+                        )
+                );
+
+        user.setIsActive(isActive);
+
+        User updatedUser = userRepository.save(user);
+
+        return userMapper.userToUserResponse(updatedUser);
+    }
 }

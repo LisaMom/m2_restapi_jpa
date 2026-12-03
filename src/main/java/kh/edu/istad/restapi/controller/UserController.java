@@ -6,6 +6,7 @@ import kh.edu.istad.restapi.repository.UserRepository;
 import kh.edu.istad.restapi.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,6 +30,24 @@ public class UserController {
     @GetMapping("/{id}")
     public UserResponse getById(@PathVariable UUID id) {
         return userService.getById(id);
+    }
+    @GetMapping("/{name}")
+    public UserResponse getByName(@PathVariable String name) {
+        return userService.findByName(name);
+    }
+
+    @PatchMapping("/{name}")
+    public UserResponse patchUserByNameAndActive(
+            @PathVariable String name,
+            @RequestParam Boolean isActive
+    ) {
+        return userService.updateByNameAndActive(name, isActive);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteById(@PathVariable UUID id) {
+        userService.deleteById(id);
     }
 
 }
