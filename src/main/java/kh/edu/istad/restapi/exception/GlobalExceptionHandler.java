@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -18,14 +20,16 @@ import java.util.UUID;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<?> responseHandleException(ResponseStatusException ex) {
-        log.error("Response Status Exception");
-        log.error(ex.getStatusCode().toString());
-        log.error(ex.getReason());
-        Map<String, Object> response = new HashMap<>();
-        response.put("message", ex.getMessage());
-        response.put("statusCode", ex.getStatusCode());
-        response.put("reason", ex.getReason());
+    public ResponseEntity<?> handleResponseStatusException(
+            ResponseStatusException ex)
+    {
+
+        RestErrorResponse<?> response = RestErrorResponse.builder()
+                .message("Business logic error, please check")
+                .status(HttpStatus.valueOf(ex.getStatusCode().value()))
+                .timestamp(LocalDateTime.now())
+                .details(ex.getReason())
+                .build();
 
         return ResponseEntity.status(ex.getStatusCode()).body(response);
     }
