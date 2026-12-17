@@ -19,8 +19,15 @@ repositories {
 }
 
 dependencies {
+
 //    validation
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+//    swagger-ui
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1'
+//    scalar
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-scalar:3.2.1'
+
     //    mapstruct and lombok
     compileOnly("org.mapstruct:mapstruct:1.6.3")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")

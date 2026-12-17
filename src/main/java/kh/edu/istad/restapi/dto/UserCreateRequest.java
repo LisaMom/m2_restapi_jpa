@@ -10,6 +10,10 @@ public record UserCreateRequest(
         String password,
 
         @NotBlank
-        String email
-) {
+        String email,
+
+        Boolean isActive
+
+){
+
 }

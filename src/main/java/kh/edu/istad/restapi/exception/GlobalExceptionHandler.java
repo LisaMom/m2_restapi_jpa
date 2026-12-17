@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.*;
 
 @Slf4j
 @RestControllerAdvice
@@ -23,18 +23,33 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleValidationException(
             MethodArgumentNotValidException e
     ){
-        return e.getBody();
+       List<Map<String, Object>> errors = new ArrayList<>();
+       e.getFieldErrors().forEach((error)->{
+           Map<String, Object> map = new HashMap<>();
+           map.put("field", error.getField());
+           map.put("message", error.getDefaultMessage());
+           errors.add(map);
+       });
+
+       ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+               e.getStatusCode(),
+               "Request content is invalid"
+       );
+       problemDetail.setProperty("errors", errors);
+       return problemDetail;
     }
 
     @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<?> responseHandleException(ResponseStatusException ex) {
-        log.error("Response Status Exception");
-        log.error(ex.getStatusCode().toString());
-        log.error(ex.getReason());
-        Map<String, Object> response = new HashMap<>();
-        response.put("message", ex.getMessage());
-        response.put("statusCode", ex.getStatusCode());
-        response.put("reason", ex.getReason());
+    public ResponseEntity<?> handleResponseStatusException(
+            ResponseStatusException ex)
+    {
+
+        RestErrorResponse<?> response = RestErrorResponse.builder()
+                .message("Business logic error, please check")
+                .status(HttpStatus.valueOf(ex.getStatusCode().value()))
+                .timestamp(LocalDateTime.now())
+                .details(ex.getReason())
+                .build();
 
         return ResponseEntity.status(ex.getStatusCode()).body(response);
     }
